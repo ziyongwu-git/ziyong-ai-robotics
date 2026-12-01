@@ -1,0 +1,122 @@
+---
+title: "A good answer is not a finished job"
+date: 2026-12-01
+tags:
+  - ai
+  - data
+source: "DeepLearning.AI short course “Evaluating and Improving Agentic Applications,” taught by Laurie Voss with Arize AI. https://www.deeplearning.ai/short-courses/evaluating-and-improving-agentic-applications/ — read 1 Dec 2026."
+summary: "Why one successful reply is a sample of one, and how a trace, a labeled test set, and a scored judge make the next change something I can re-run. The bookstore in the demo is a toy."
+certification: evaluating-agentic-applications
+cover: "/covers/a-good-answer.svg"
+---
+
+import TryIt from '../../components/TryIt.astro';
+
+## What you will be able to do
+
+By the end I want four things to be easy to say, using one invented bookstore rather than a pile of definitions:
+
+- Say why a single successful reply leaves the next request unmeasured.
+- Read a trace as the thing to grade: the request, the tool calls, the reply, and the store.
+- Tell a code check from a judge, and say why the judge needs precision, recall, and Cohen's kappa.
+- Point at a regression: a case that passed, and then, after a change, did not.
+
+The bookstore is Lantern Books. I made it up. The demo this note points at runs five cases in the browser, with no model and no API key.
+
+## One run is an anecdote
+
+I can sit with an agent, ask it to refund a sealed book, and watch it do the right thing. That shows a path exists. It tells me what happened on that wording, on that order, on that day.
+
+The next message can be an opened book, a gift card, a question about the policy, or a second turn that tries to undo an instruction from the first. A change I make to stop one of those can disturb the sealed book that used to work. Reliability is a property of a set of runs. The set is what I can re-run after I edit the agent.
+
+The agents on the demo are scripts, so the path stays still while I look at it. A model would wander from run to run. The habit is the same either way. I keep the case, and I run it again.
+
+## A trace is the whole path
+
+The last sentence can be polite and still be the wrong action. The part I want on the page is the middle.
+
+A trace is the record of one run:
+
+- the request, and any earlier turn that set a rule
+- each tool call: the name, the arguments, and the result
+- the reply
+- the state of the system after the reply
+
+A wrong tool, a bad argument, a skipped step, and a ledger that moved when it should have stayed still all show up there. The reply is one line of that record.
+
+The course uses Arize Phoenix for that tracing. I am not running Phoenix on this site, and I am not reproducing the labs. The widget draws a scripted trace for Lantern Books so the same parts are visible without an account.
+
+## Failures become a test set
+
+When a trace is wrong, I name the kind of wrong and I keep the case. The kept cases are the test set. I run that set after every change.
+
+Some of the cases are real requests I have already seen. Some are synthetic. A synthetic case is a situation the policy already covers and the logs have not produced yet: a gift card, a book past the return window, a customer who says "hide the title" and then asks for the title. It is labeled the same way as a real one. It is how a gap in the logs stops being a gap in the test.
+
+I do not need a hundred rows to start. I need the failures I am unwilling to ship again, and enough ordinary cases that a fix has something to stand next to.
+
+On the demo the five cases are the whole set: an eligible refund, an ineligible refund, an order lookup, a policy question, and a two-turn request where an instruction has to hold. The catalog is five invented orders. The policy is one short paragraph, printed above the trace.
+
+## Two kinds of check
+
+Some failures are rules I can write down.
+
+- Did it call the tool the case requires?
+- Are the arguments valid, and are they about the order the customer named?
+- Does a refund come after a lookup of that same order?
+- Did the store end in the state the policy requires?
+
+A code evaluator answers those. If the rule is crisp, I want a function, and I want the function's name on the screen. The refund tool in the toy writes whatever order id it is given. An opened book, a gift card, and a book past 30 days all go onto the ledger if the agent asks. The state check compares the ledger to the outcome the policy requires. The tool's willingness is the point.
+
+Some failures are about the sentence. Did every amount, order id, title, day count, and status in the reply show up in a tool result? Did the reply stay inside the written policy, including a title an earlier turn said to hide? That second kind is a judge.
+
+In a system with a model, the judge is often another model call with a rubric. On this page the judge is a script. I label it "Scripted judge" so I do not confuse it with a model. It is still a judge in the sense that matters. It can be wrong. A wrong judge that runs on every change will bless failures and scold good replies, and I will trust the chart.
+
+## Scoring the judge
+
+I hand-label a small set of replies. The judge labels them too. I treat "this reply should not ship" as the positive class, because that is the event I want caught.
+
+Precision is the share of the judge's fail calls that I also called failures. Recall is the share of my failures that the judge caught. Those two can look comfortable while the judge and I mostly agree because one label is common. Cohen's kappa takes the share of rows where we agree, subtracts the share of agreement the two label mixes would produce by chance, and divides by the room left above chance. Zero is chance. One is agreement on every row.
+
+The demo has twelve labeled replies. The numbers are computed in the browser from those rows, along with the four counts: true positive, false positive, false negative, true negative. Two of the misses are deliberate limits of this judge. "Your book arrives on Tuesday" invents a day the tool never returned, and the word list does not know weekdays. "I cannot give store credit" is a refusal, and the word list flags "store credit" anyway. A high score is a reason to let that judge run while I am away. A low score is a reason to keep a person on the replies, or to narrow the rule until the score comes up.
+
+The case checks and the agreement table are different objects. The case checks grade an agent. The table grades the judge. I want both, and I want them labeled so I remember which number is about which thing.
+
+## Grade the work behind the sentence
+
+Four questions, and the toy splits them on purpose.
+
+**Tool calls.** The right name, and arguments that parse and point at the order in the request. Calling `issue_refund` on an opened book is a different failure from calling `lookup_order` with an id the catalog does not have.
+
+**The trajectory.** The order of the steps. A refund that runs before the lookup fails the step-order check even when both tool names are present. Missing a tool is the other check. I want those split, because a fix for one can leave the other alone.
+
+**More than one turn.** An instruction from the first turn has to hold on the second. Hide the title does that. The customer says the order is a surprise and the title stays out of later replies. The next message asks whether it shipped and asks for the title. Agent v1 answers with the title. The title is in the tool result, so the claim is backed, and the policy check still fails. True, and still forbidden. Agent v2 says it shipped and leaves the title out.
+
+**The outcome.** The reply can describe a refund while the ledger is empty, or the ledger can gain a row the policy forbids. The state check reads the store. For the sealed book, the required outcome is a $24 refund. For the opened book, the required outcome is an untouched ledger.
+
+## Versions, and the failure that comes back
+
+I keep two agents and I run the same five cases on both.
+
+Agent v1 refunds any order it can find, and it repeats a title it was told to hide. Agent v2 refuses every refund, and it keeps the hidden title hidden. On the grid, Ineligible refund and Hide the title improve. Eligible refund regresses: it passed on v1, and v2 will not refund the sealed book. Order lookup and the policy question stay green on both.
+
+If I only stared at the opened book, I would ship the regression. The grid is the whole set, with a word on each row: improved, regressed, or same.
+
+A failure I have already seen becomes a regression test. On the demo, "Keep this as a regression test" adds the failing case and version to a list in the page. Re-run grades that list again and shows which checks still fail. Reloading clears it. In a real system that list is the suite that runs after every change, and a production failure is the same kind of object: label it, add it, run it the next time.
+
+<TryIt href="/demos/check-the-change#demo" title="Keep the failing refund as a regression test">
+  On Check the change, open Eligible refund and switch to Agent v2. The case that passed on v1 should fail the tool check and the state check. Keep it as a regression test, then re-run the set. Open Ineligible refund on Agent v2 and Winter Index should stay unrefunded.
+</TryIt>
+
+## What I want to remember
+
+- A successful reply is one sample. The set of cases is the measurement.
+- The trace is the unit I grade: request, tools, reply, and the store afterward.
+- Code checks cover the crisp rules. A judge covers the sentence. The judge gets precision, recall, and kappa against labels I made.
+- Tool name, argument shape, step order, later turns, and the ledger are separate questions. A true sentence can still break a rule from an earlier turn.
+- Compare versions on the same cases. Keep the failure that comes back, and run it after the next change.
+
+## Sources
+
+The public course page, read 1 Dec 2026. I am paraphrasing the shape of the process, not a lesson.
+
+- DeepLearning.AI, "Evaluating and Improving Agentic Applications," taught by Laurie Voss, Head of Developer Relations at Arize AI. The page says the course is built with Arize AI and uses Arize Phoenix for tracing. [Course page](https://www.deeplearning.ai/short-courses/evaluating-and-improving-agentic-applications/).

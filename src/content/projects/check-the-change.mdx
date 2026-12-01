@@ -1,0 +1,63 @@
+---
+title: "Check the change"
+summary: "A toy support agent for an invented shop, Lantern Books. Pick a case, read the trace, and run code checks plus a scripted judge. Agent v2 fixes one failure and breaks a case that used to pass."
+tags:
+  - ai
+  - data
+certification: evaluating-agentic-applications
+status: shipped
+featured: true
+date: 2026-12-01
+cover: "/covers/check-the-change.svg"
+demo: "/demos/check-the-change#demo"
+---
+
+import CheckTheChange from '../../components/demos/CheckTheChange.tsx';
+import Writeup from '../../components/Writeup.astro';
+
+<h2 id="demo">Interactive demo</h2>
+
+<CheckTheChange client:load />
+
+<Writeup>
+
+I can watch an agent refund the right order once and feel finished. The next order is opened, or the customer asks me to hide a title and then asks for the title, or I "fix" the agent and the sealed book stops getting refunded. One good reply is a single sample. The thing I want is a set of cases I can run again after I change the agent.
+
+This page is that set, small enough to click through. The longer explanation is the note [A good answer is not a finished job](/learning/a-good-answer-is-not-a-finished-job).
+
+## What this page actually runs
+
+Lantern Books is an invented shop. The five orders, the return policy, and both agents are written by hand. Nothing is trained. Nothing leaves the browser. There is no model and no API key.
+
+You pick a case. The trace is the request, the tool calls with their arguments and results, the reply, and the store afterward. The refund tool writes what it is given. It does not enforce the policy. That job belongs to the agent, and the checks are what catch a miss.
+
+What it keeps:
+
+- A trace you can read: request, tool name, arguments, result, reply, and the ledger.
+- Code checks with the label on them. Right tool, valid arguments, step order, and whether the store matches the outcome the policy requires.
+- A scripted judge, labeled as a script. It asks whether the reply's claims show up in the tool output, and whether the reply stays inside the short policy, including a title an earlier turn said to hide.
+- A hand-labeled table. Precision, recall, and Cohen's kappa are computed in the browser from those rows. The positive class is a failed reply. The judge misses "Tuesday" and flags the words "store credit" inside a refusal. That is why the judge has a score.
+- Two agents on the same cases. Ineligible refund and Hide the title improve on v2. Eligible refund passed on v1 and fails on v2.
+- A regression set. Keep a failing run, then re-run the set. The list lives in the page.
+
+What it drops:
+
+- A model, an API key, and any call off this page. The course uses Arize Phoenix for tracing. This widget draws the trace itself.
+- A judge that is another model. The judge here is a phrase list. The table is how I keep that honest.
+- Any real customer, any real order, and any lab from the course. The shop, the titles, and the order ids are made up.
+
+Open Eligible refund on Agent v1 and the ledger should gain $24. Switch to Agent v2 and that case goes red. Open Ineligible refund on Agent v2 and Winter Index stays unrefunded. Then keep the failing sealed-book run and re-run the set.
+
+<h2 id="how-i-built-it">How I built it</h2>
+
+The page is this file. The widget is `src/components/demos/CheckTheChange.tsx`, loaded with `client:load`. The orders, the two scripts, the checks, the labeled rows, and the kappa arithmetic live in `src/components/demos/checkTheChange.ts`. `scripts/check-check-the-change.ts` re-runs those rules without a browser.
+
+Colors use the site's CSS variables, so the light and dark themes both apply. The pass and fail marks say the word. The case list and the agent list are radio buttons, so a keyboard can move through them.
+
+This demo sits on [Evaluating and Improving Agentic Applications](/certificates/evaluating-agentic-applications).
+
+## Sources
+
+- DeepLearning.AI, "Evaluating and Improving Agentic Applications," taught by Laurie Voss with Arize AI. [Course page](https://www.deeplearning.ai/short-courses/evaluating-and-improving-agentic-applications/). I read it on 1 Dec 2026. The certificate page is linked from the line above this write-up.
+
+</Writeup>

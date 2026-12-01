@@ -34,7 +34,10 @@
  * - logo: optional. A file in public/ ("/covers/badge.svg") or an https URL.
  *
  * The entries below were read from LinkedIn on Oct 28, 2026, except
- * A2A: The Agent2Agent Protocol, added November 2, 2026.
+ * A2A: The Agent2Agent Protocol, added November 2, 2026, and
+ * Evaluating and Improving Agentic Applications, read from the certificate
+ * page on December 1, 2026. That page shows issued and completed on
+ * November 26, 2026. This file stores the month, "Nov 2026".
  */
 
 export type CertificationGroup = 'ai' | 'earlier';
@@ -56,6 +59,18 @@ export type Certification = {
 };
 
 export const certifications: readonly Certification[] = [
+  {
+    id: 'evaluating-agentic-applications',
+    name: 'Evaluating and Improving Agentic Applications',
+    issuer: 'DeepLearning.AI',
+    date: 'Nov 2026',
+    credentialUrl:
+      'https://www.deeplearning.ai/certificates/33d5e224-145e-495d-9c0f-a95d47cf65fc?certificateId=33d5e224-145e-495d-9c0f-a95d47cf65fc',
+    group: 'ai',
+    current: true,
+    blurb:
+      'How to find where an agent fails, and how to check that a change fixes that failure without breaking another case. Built with Arize AI and taught by Laurie Voss.',
+  },
   {
     id: 'a2a-agent2agent-protocol',
     name: 'A2A: The Agent2Agent Protocol',

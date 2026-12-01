@@ -1,0 +1,43 @@
+<!--
+  Original drawing for Check the change.
+  One request, a tool call, a reply, then two agents on the same case.
+  ASCII only. Colors stay put in both themes.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <rect width="960" height="540" fill="#f6f3ec"/>
+  <pattern id="chg-dots" width="28" height="28" patternUnits="userSpaceOnUse">
+    <circle cx="1" cy="1" r="1.15" fill="#e4dace"/>
+  </pattern>
+  <rect width="960" height="540" fill="url(#chg-dots)"/>
+  <circle cx="120" cy="78" r="64" fill="#f6e4d4"/>
+  <circle cx="860" cy="470" r="80" fill="#d9efe9"/>
+
+  <path d="M250 168 H 330" stroke="#7c2d12" stroke-width="3"/>
+  <path d="M318 160 L 334 168 L 318 176" stroke="#7c2d12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M560 168 H 640" stroke="#0a534a" stroke-width="3"/>
+  <path d="M628 160 L 644 168 L 628 176" stroke="#0a534a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="70" y="118" width="180" height="100" rx="18" fill="#fffdf8" stroke="#1c1915" stroke-width="2"/>
+  <text x="160" y="164" text-anchor="middle" fill="#1c1915" font-family="ui-monospace, monospace" font-size="16">request</text>
+  <text x="160" y="190" text-anchor="middle" fill="#5c564c" font-family="ui-monospace, monospace" font-size="13">LB-2201</text>
+
+  <rect x="348" y="118" width="210" height="100" rx="18" fill="#fffdf8" stroke="#0a534a" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="453" y="164" text-anchor="middle" fill="#0a534a" font-family="ui-monospace, monospace" font-size="16">lookup_order</text>
+  <text x="453" y="190" text-anchor="middle" fill="#1c1915" font-family="ui-monospace, monospace" font-size="13">then the ledger</text>
+
+  <rect x="658" y="118" width="220" height="100" rx="18" fill="#f6e4d4" stroke="#7c2d12" stroke-width="2"/>
+  <text x="768" y="164" text-anchor="middle" fill="#7c2d12" font-family="ui-monospace, monospace" font-size="16">reply</text>
+  <text x="768" y="190" text-anchor="middle" fill="#1c1915" font-family="ui-monospace, monospace" font-size="13">checked, not trusted</text>
+
+  <rect x="70" y="268" width="400" height="168" rx="22" fill="#fffdf8" stroke="#e4dace"/>
+  <text x="98" y="314" fill="#0a534a" font-family="ui-monospace, monospace" font-size="15">Agent v1</text>
+  <text x="98" y="358" fill="#1c1915" font-family="Georgia, serif" font-size="28">sealed book refunded</text>
+  <rect x="98" y="382" width="92" height="28" rx="14" fill="#d9efe9"/>
+  <text x="144" y="401" text-anchor="middle" fill="#0a534a" font-family="ui-monospace, monospace" font-size="13">pass</text>
+
+  <rect x="490" y="268" width="400" height="168" rx="22" fill="#fffdf8" stroke="#7c2d12"/>
+  <text x="518" y="314" fill="#7c2d12" font-family="ui-monospace, monospace" font-size="15">Agent v2</text>
+  <text x="518" y="358" fill="#1c1915" font-family="Georgia, serif" font-size="28">same case, refused</text>
+  <rect x="518" y="382" width="92" height="28" rx="14" fill="#f6e4d4"/>
+  <text x="564" y="401" text-anchor="middle" fill="#7c2d12" font-family="ui-monospace, monospace" font-size="13">fail</text>
+</svg>
